@@ -6,18 +6,12 @@ Official Homebrew tap for [ScreenForge](https://screenforge.studio), the open-so
 brew install --cask screenforgestudio/tap/screenforge
 ```
 
-Or tap first and install by name:
-
-```bash
-brew tap screenforgestudio/tap
-brew install --cask screenforge
-```
+Installing by the full name taps `screenforgestudio/tap` and trusts the cask. Homebrew 7 refuses to load casks from a tap you have not trusted, so after `brew tap screenforgestudio/tap` alone, run `brew trust screenforgestudio/tap` before `brew install --cask screenforge`.
 
 In a `Brewfile`:
 
 ```ruby
-tap "screenforgestudio/tap"
-cask "screenforge"
+cask "screenforgestudio/tap/screenforge"
 ```
 
 ## What it installs
@@ -32,12 +26,14 @@ On Linux, ScreenForge needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora
 
 ## Moving from `zot24/tap`
 
-The cask used to live in `zot24/homebrew-tap`. That tap now redirects `screenforge` here, so `brew upgrade` moves an existing install over. To move by hand:
+The cask used to live in `zot24/homebrew-tap`. That tap's `tap_migrations.json` now points `screenforge` here, so Homebrew sends an existing install to this tap and asks you to trust it the first time. To move in one step:
 
 ```bash
-brew uninstall --cask zot24/tap/screenforge
+brew uninstall --cask screenforge
 brew install --cask screenforgestudio/tap/screenforge
 ```
+
+Your recordings and settings stay where they are.
 
 ## How updates land
 
