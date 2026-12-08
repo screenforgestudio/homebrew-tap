@@ -13,9 +13,15 @@ cask "screenforge" do
     # `sf` is also the Salesforce CLI, so the command line tool goes on the PATH as screenforge-cli.
     binary "#{appdir}/ScreenForge.app/Contents/MacOS/sf", target: "screenforge-cli"
 
-    # ~/Library/Application Support/ScreenForge holds the user's recordings and license key: zap leaves it.
+    # Recordings (Application Support/dev.screenforge.ScreenForge/Recordings) and the license key
+    # (Application Support/ScreenForge/license.key) are the user's, so zap leaves them.
     zap trash: [
-      "~/Library/Application Support/dev.screenforge.ScreenForge",
+      "~/Library/Application Support/dev.screenforge.ScreenForge/music-favorites",
+      "~/Library/Application Support/dev.screenforge.ScreenForge/music-library.json",
+      "~/Library/Application Support/dev.screenforge.ScreenForge/my-voice-local",
+      "~/Library/Application Support/dev.screenforge.ScreenForge/prefs.json",
+      "~/Library/Application Support/dev.screenforge.ScreenForge/share-with-export",
+      "~/Library/Application Support/ScreenForge/models",
       "~/Library/Caches/dev.screenforge.ScreenForge",
       "~/Library/HTTPStorages/dev.screenforge.app",
       "~/Library/Preferences/dev.screenforge.app.plist",
@@ -29,6 +35,8 @@ cask "screenforge" do
 
     binary "ScreenForge/screenforge"
     binary "ScreenForge/sf", target: "screenforge-cli"
+    artifact "ScreenForge/screenforge.desktop",
+             target: "~/.local/share/applications/screenforge.desktop"
 
     # The binaries need the desktop's GTK 3, ALSA, PipeWire and X11 libraries and load them with no RPATH,
     # and Homebrew does not set LD_LIBRARY_PATH, so formula dependencies would not help. When this system
@@ -76,7 +84,25 @@ cask "screenforge" do
 
         [ -z "$fail" ]
       SH
+
+      # Desktop sessions often lack Homebrew's bin on PATH, so the menu entry runs and shows the staged files.
+      # A changed upstream entry keeps its own Exec and Icon instead of failing the install.
+      inreplace "ScreenForge/screenforge.desktop", "Exec=screenforge ",
+                "Exec={{staged_path}}/ScreenForge/screenforge ", audit_result: false
+      inreplace "ScreenForge/screenforge.desktop", "Icon=screenforge",
+                "Icon={{staged_path}}/ScreenForge/screenforge.png", audit_result: false
     end
+
+    # Recordings (~/.local/share/screenforge/Recordings) are the user's, so zap leaves them.
+    zap trash: [
+      "~/.cache/screenforge",
+      "~/.config/screenforge",
+      "~/.local/share/screenforge/models",
+      "~/.local/share/screenforge/music-favorites",
+      "~/.local/share/screenforge/music-library.json",
+      "~/.local/share/screenforge/my-voice-local",
+      "~/.local/state/screenforge",
+    ]
 
     # Printed by `brew info` when this machine lacks something the binaries load. When ldconfig cannot be
     # read, every requirement is listed.
