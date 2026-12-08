@@ -17,14 +17,10 @@ jobs:
   test-bot:
     strategy:
       matrix:
-        os: [ macos-26 ]
-        include:
-          - os: ubuntu-latest
-            container:
-              image: ghcr.io/homebrew/brew:main
-              options: --privileged
+        # ScreenForge on Linux needs glibc 2.39 and the desktop libraries, so the Linux job
+        # installs casks on an Ubuntu 24.04 runner instead of the ghcr.io/homebrew/brew container.
+        os: [ macos-26, ubuntu-24.04 ]
     runs-on: ${{ matrix.os }}
-    container: ${{ fromJSON(toJSON(matrix.container)) }} # zizmor: ignore[unpinned-images]
     permissions:
       actions: read
       checks: read
@@ -63,6 +59,12 @@ jobs:
           TESTING_FORMULAE: ${{ steps.packages-detect.outputs.testing_formulae }}
           ADDED_FORMULAE: ${{ steps.packages-detect.outputs.added_formulae }}
           DELETED_FORMULAE: ${{ steps.packages-detect.outputs.deleted_formulae }}
+
+      - name: Install the desktop libraries ScreenForge loads on Linux
+        if: runner.os == 'Linux' && steps.packages-detect.outputs.testing_casks != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0t64 libasound2t64 libpipewire-0.3-0t64 libxtst6 libxkbcommon0
 
       - run: |
           brew test-bot --only-casks \
