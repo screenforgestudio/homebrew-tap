@@ -1,4 +1,5 @@
 cask "screenforge" do
+  # CI install check
   version "0.1.72"
   sha256 arm:          "ba3868ea05b659c1963251a29ee9e0d977f8d21e0a8478c7088d1cfd0b770462",
          x86_64_linux: "8b6dd6e43e0c2b51285cf8e71f8ab4102415410e51daf71f2b70dde69b30e454"
